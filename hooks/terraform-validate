@@ -1,0 +1,78 @@
+#!/bin/bash
+
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+set -eu
+
+# Check if terraform is installed
+if ! command -v terraform &> /dev/null; then
+    echo "Error: terraform is not installed. Please install terraform first." >&2
+    echo "Visit: https://developer.hashicorp.com/terraform/install" >&2
+    exit 1
+fi
+
+# Parse arguments
+ROOT_DIR=""
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --root-dir=*)
+      ROOT_DIR="${1#*=}"
+      shift
+      ;;
+    --root-dir)
+      ROOT_DIR="$2"
+      shift 2
+      ;;
+    *)
+      # Skip other arguments (pre-commit passes filenames)
+      shift
+      ;;
+  esac
+done
+
+# Validate required arguments
+if [ -z "$ROOT_DIR" ]; then
+    echo "Error: --root-dir is required" >&2
+    echo "Usage: terraform-validate --root-dir=<path-to-terraform-directory>" >&2
+    echo "Example: --root-dir=./infrastructure/terraform" >&2
+    exit 1
+fi
+
+# Check if directory exists
+if [ ! -d "$ROOT_DIR" ]; then
+    echo "Error: Directory '$ROOT_DIR' does not exist" >&2
+    exit 1
+fi
+
+# Check if main.tf exists
+if [ ! -f "$ROOT_DIR/main.tf" ]; then
+    echo "Error: main.tf not found in '$ROOT_DIR'" >&2
+    exit 1
+fi
+
+checks_failed=0
+checks_succeeded=0
+
+git config --global --add safe.directory "$PWD"
+
+echo "=== checking terraform validate in $ROOT_DIR ==="
+cd "$ROOT_DIR"
+
+# Initialize terraform without backend
+terraform init -backend=false > /dev/null 2>&1 || true
+
+# Validate only main.tf
+if ! terraform validate; then
+  echo
+  echo "terraform validation failed for main.tf" >&2
+  checks_failed=$((checks_failed + 1))
+else
+  checks_succeeded=$((checks_succeeded + 1))
+fi
+
+echo "=== summary ==="
+echo "${checks_failed} failed; ${checks_succeeded} succeeded" >&2
+
+if [[ $checks_failed -gt 0 ]]; then
+    exit 1
+fi

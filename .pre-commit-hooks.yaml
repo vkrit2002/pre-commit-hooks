@@ -1,0 +1,31 @@
+- id: terraform-lint
+  name: Terraform Lint
+  description: Checks Terraform formatting and runs TFLint
+  entry: hooks/terraform-lint
+  language: script
+  files: \.tf$
+  require_serial: true
+
+- id: checkov
+  name: Checkov Security Scan
+  description: Scans Terraform plans with Checkov and Conftest
+  entry: hooks/checkov
+  language: script
+  files: tfplan\.json$
+  require_serial: true
+
+- id: packer
+  name: Packer Format Check
+  description: Validates Packer template formatting
+  entry: hooks/packer
+  language: script
+  files: \.(pkr\.hcl|json)$
+  require_serial: true
+
+- id: detect-secrets
+  name: Detect Secrets
+  description: Detects secrets using Gitleaks
+  entry: hooks/detect-secrets
+  language: script
+  pass_filenames: false
+  require_serial: true
