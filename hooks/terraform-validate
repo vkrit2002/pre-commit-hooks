@@ -51,7 +51,6 @@ if [ ! -f "$ROOT_DIR/main.tf" ]; then
 fi
 
 checks_failed=0
-checks_succeeded=0
 
 git config --global --add safe.directory "$PWD"
 
@@ -64,14 +63,12 @@ terraform init -backend=false > /dev/null 2>&1 || true
 # Validate only main.tf
 if ! terraform validate; then
   echo
-  echo "terraform validation failed for main.tf" >&2
+  echo "check: 'terraform validate' failed" >&2
   checks_failed=$((checks_failed + 1))
 else
-  checks_succeeded=$((checks_succeeded + 1))
+  echo
+  echo "check: 'terraform validate' succeeded" >&2
 fi
-
-echo "=== summary ==="
-echo "${checks_failed} failed; ${checks_succeeded} succeeded" >&2
 
 if [[ $checks_failed -gt 0 ]]; then
     exit 1

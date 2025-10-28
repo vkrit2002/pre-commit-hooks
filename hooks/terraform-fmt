@@ -1,0 +1,28 @@
+#!/bin/bash
+
+set -eu
+
+# Check if terraform is installed
+if ! command -v terraform &> /dev/null; then
+    echo "Error: terraform is not installed. Please install terraform first." >&2
+    echo "Visit: https://developer.hashicorp.com/terraform/install" >&2
+    exit 1
+fi
+
+checks_failed=0
+
+git config --global --add safe.directory "$PWD"
+
+echo "=== checking terraform formatting ==="
+if ! terraform fmt -check -recursive; then
+  echo
+  echo "check: 'terraform fmt' failed" >&2
+  checks_failed=$((checks_failed + 1))
+else
+  echo
+  echo "check: 'terraform fmt' succeeded" >&2
+fi
+
+if [[ $checks_failed -gt 0 ]]; then
+    exit 1
+fi

@@ -2,13 +2,6 @@
 
 set -eu
 
-# Check if terraform is installed
-if ! command -v terraform &> /dev/null; then
-    echo "Error: terraform is not installed. Please install terraform first." >&2
-    echo "Visit: https://developer.hashicorp.com/terraform/install" >&2
-    exit 1
-fi
-
 # Check if tflint is installed
 if ! command -v tflint &> /dev/null; then
     echo "Error: tflint is not installed. Please install tflint first." >&2
@@ -17,20 +10,8 @@ if ! command -v tflint &> /dev/null; then
 fi
 
 checks_failed=0
-checks_succeeded=0
 
 git config --global --add safe.directory "$PWD"
-
-echo "=== checking terraform formatting ==="
-if ! terraform fmt -check -recursive; then
-  echo
-  echo "check: 'terraform fmt' failed" >&2
-  checks_failed=$((checks_failed + 1))
-else
-  echo
-  echo "check: 'terraform fmt' succeeded" >&2
-  checks_succeeded=$((checks_succeeded + 1))
-fi
 
 echo "=== checking tflint ==="
 if ! tflint --recursive; then
@@ -40,11 +21,8 @@ if ! tflint --recursive; then
 else
   echo
   echo "check: tflint succeeded" >&2
-  checks_succeeded=$((checks_succeeded + 1))
 fi
 
-
 if [[ $checks_failed -gt 0 ]]; then
-    echo "check: terraform-lint failed" >&2
     exit 1
 fi

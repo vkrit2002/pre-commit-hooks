@@ -50,17 +50,17 @@ if [ ! -f "$ROOT_DIR/tfplan.json" ]; then
 fi
 
 checks_failed=0
-checks_succeeded=0
 
 git config --global --add safe.directory "$PWD"
 
 echo "=== scanning plan with checkov in $ROOT_DIR ==="
 if ! checkov --quiet --download-external-modules false --repo-root-for-plan-enrichment "$ROOT_DIR" -f "$ROOT_DIR/tfplan.json"; then
+    echo
     echo "check: 'checkov' failed" >&2
     checks_failed=$((checks_failed + 1))
 else
-    echo "check: 'checkov' succeeded"
-    checks_succeeded=$((checks_succeeded + 1))
+    echo
+    echo "check: 'checkov' succeeded" >&2
 fi
 
 if [[ $checks_failed -gt 0 ]]; then
