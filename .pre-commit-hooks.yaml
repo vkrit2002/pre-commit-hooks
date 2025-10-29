@@ -1,6 +1,14 @@
+- id: terraform-fmt
+  name: Terraform Formatting
+  description: Checks Terraform formatting
+  entry: hooks/terraform-fmt
+  language: script
+  files: \.tf$
+  require_serial: true
+
 - id: terraform-lint
   name: Terraform Lint
-  description: Checks Terraform formatting and runs TFLint
+  description: Checks TFLint
   entry: hooks/terraform-lint
   language: script
   files: \.tf$

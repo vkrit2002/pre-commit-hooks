@@ -1,0 +1,31 @@
+# Example .pre-commit-config.yaml for using Marvell pre-commit hooks
+# Copy this file to your repository root and customize the paths
+
+repos:
+  - repo: https://github.com/vkrit2002/marvell-precommit-hooks
+    rev: v1.0.0  # Use the latest release tag
+    hooks:
+      # Terraform linting 
+      - id: terraform-lint
+
+      # Terraform fomratting 
+      - id: terraform-fmt
+      
+      # Checkov security scanning - REQUIRES --root-dir argument
+      - id: checkov
+        args: ['--root-dir=./infra']
+      
+      # Packer formatting
+      - id: packer
+      
+      # Secret detection
+      - id: detect-secrets
+
+# You can use other hooks from public repositories like so
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
